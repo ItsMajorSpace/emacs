@@ -196,7 +196,9 @@
 
 (use-package exec-path-from-shell
   :init
-  (when (memq window-system '(mac ns x))
+  ;; flutter needs ANDROID_HOME to find adb and the emulators
+  (setq exec-path-from-shell-variables '("PATH" "MANPATH" "ANDROID_HOME"))
+  (when (memq window-system '(mac ns x pgtk))
     (exec-path-from-shell-initialize)))
 
 (when *is-a-windoof*

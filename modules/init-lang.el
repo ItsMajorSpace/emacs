@@ -206,11 +206,23 @@ FALLBACK is a contact list, or a function returning one."
               ("C-c f r" . flutter-run-or-hot-reload)
               ("C-c f R" . flutter-hot-restart)
               ("C-c f d" . flutter-run-device)
+              ("C-c f e" . ss/flutter-launch-emulator)
               ("C-c f q" . flutter-quit)
               ("C-c f v" . flutter-open-devtools)
               ("C-c f t t" . flutter-test-at-point)
               ("C-c f t f" . flutter-test-current-file)
               ("C-c f t a" . flutter-test-all)))
+
+;; `flutter-run-device' only lists running devices, so boot an AVD first.
+(defun ss/flutter-launch-emulator (id)
+  "Launch the Android emulator ID via `flutter emulators --launch'."
+  (interactive
+   (list (completing-read "Emulator: "
+                          (process-lines "emulator" "-list-avds"))))
+  ;; pipe, not pty: flutter exits at once and the pty hangup would kill the emulator
+  (let ((process-connection-type nil))
+    (start-process "flutter-emulator" nil "flutter" "emulators" "--launch" id))
+  (message "Launching %s; it shows up in C-c f d once booted" id))
 
 ;;; ------------------------------------------------------------
 ;;; YAML, Docker, Compose, .env
