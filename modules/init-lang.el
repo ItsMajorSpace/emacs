@@ -225,6 +225,53 @@ FALLBACK is a contact list, or a function returning one."
   (message "Launching %s; it shows up in C-c f d once booted" id))
 
 ;;; ------------------------------------------------------------
+;;; Elixir, Phoenix
+;;; ------------------------------------------------------------
+;; Requires: elixir (pacman -S elixir).
+;; LSP: Expert, release binary at ~/.local/bin/expert
+;;      (https://github.com/expert-lsp/expert/releases, expert_linux_amd64).
+;; Formatting on save: apheleia (mix format).
+;; Tests: exunit under C-c t.  IEx and `iex -S mix phx.server': inf-elixir under C-c x.
+
+(defun ss/elixir-mode-setup ()
+  "Configure buffer-local settings for Elixir source files."
+  (setq-local compile-command "mix compile")
+  (eglot-ensure))
+
+(add-hook 'elixir-ts-mode-hook #'ss/elixir-mode-setup)
+(add-hook 'heex-ts-mode-hook #'eglot-ensure)
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '((elixir-ts-mode heex-ts-mode) . ("expert" "--stdio"))))
+
+(use-package exunit
+  :after elixir-ts-mode
+  :bind (:map elixir-ts-mode-map
+              ("C-c t t" . exunit-verify-single)
+              ("C-c t f" . exunit-verify)
+              ("C-c t p" . exunit-verify-all)
+              ("C-c t r" . exunit-rerun)))
+
+(use-package inf-elixir
+  :after elixir-ts-mode
+  :bind (:map elixir-ts-mode-map
+              ("C-c x x" . inf-elixir-project)
+              ("C-c x r" . inf-elixir-send-region)
+              ("C-c x b" . inf-elixir-send-buffer)
+              ("C-c x s" . ss/phoenix-server))
+  :config
+  (add-to-list 'display-buffer-alist
+               '("Inf-Elixir"
+                 (display-buffer-reuse-window display-buffer-at-bottom)
+                 (window-height . 0.3))))
+
+(defun ss/phoenix-server ()
+  "Start `iex -S mix phx.server' at the project root via inf-elixir."
+  (interactive)
+  (inf-elixir-project "iex -S mix phx.server"))
+
+;;; ------------------------------------------------------------
 ;;; YAML, Docker, Compose, .env
 ;;; ------------------------------------------------------------
 ;; Requires: npm i -g yaml-language-server dockerfile-language-server-nodejs
